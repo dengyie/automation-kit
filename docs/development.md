@@ -1051,6 +1051,25 @@ Slidex 顺延正是撞上这一点。此后每次编辑或提交前都重查分�
 - 离线：`tests/test_release_metadata.py` 10 passed（全量套件与第八批基线
   964 passed 相同，本批无代码变更）。
 
+### 10.17 0.6.0 tag 首跑与 R3 编排器实跑（2026-11-30）
+
+- **发布**：tag `v0.6.0`（附注，打在 main `d9ddfbf`）已推，`publish.yml`
+  首次触发。结果：`build` ✓（47s，全量离线门禁 + sdist/wheel 双制品）；
+  `publish-pypi` ✗（12s，"Trusted publishing exchange failure"——PyPI 侧
+  trusted publisher 一次性配置从未做过，OIDC 交换失败即中止，**包源未收到
+  任何上传、版本号未烧**）；`publish-testpypi` 正确 skip；`verify-from-index`
+  因 publish 非 success 正确 skip。补发路径：按 §10.8 在 PyPI 侧配好
+  trusted publisher（owner/repo/workflow/environment 五项一致）后
+  `workflow_dispatch` target=pypi 即可，无需删 tag 重打。
+- **R3 编排器首次双机实跑**（§12.13 Task 14 验收动作）：`--execute` 双
+  composite lane（`.51`+`.52`，run `20261130-batch9`），两车道并发子进程
+  rc=0、隔离 env/artifact 根，各 7/7 check 全绿、零 transport stall，
+  `summary.json` 落盘。与 Task 14 原计划的差异：车道用两台三星云机而非
+  OnePlus 7T——后者是用户私人手机，未经明示不拉探针；编排路径本身
+  （多车道/隔离/聚合）与原设计完全一致。
+- 离线：本批无代码变更，全量套件与 §10.16 基线相同（964 passed /
+  97.92%）。
+
 ## 11. 当前状态与差距
 
 ### 11.1 已实现
@@ -1948,6 +1967,8 @@ shell 报文有概率性 ~60s 卡顿。适配器两条热路径裸调用直接�
 
 见 §12.13 Task 14 的 2026-11 补记（`scripts/live_parallel_smoke.py` 编排器 +
 探针 SERIAL env 化 + 设备注册表沉淀 vault；atxserver2/stf 缓触发）。
+2026-11-30 验收补记：编排器 `--execute` 双机实跑完成（composite 双车道
+rc=0、各 7/7 全绿，详见 §10.17），atxserver2/stf 缓触发结论维持。
 
 #### 重启开发公共 API 变更清单（随 kit 0.6.0 发布）
 
