@@ -34,6 +34,13 @@ pyyaml = ">=6,<7"
 [tool.poetry.scripts]
 automation-runner = "automation_runner.cli:main"
 
+[tool.poetry.urls]
+Homepage = "https://github.com/dengyie/automation-kit"
+Repository = "https://github.com/dengyie/automation-kit"
+Changelog = "https://github.com/dengyie/automation-kit/blob/main/CHANGELOG.md"
+Issues = "https://github.com/dengyie/automation-kit/issues"
+PyPI = "https://pypi.org/project/dengyie-automation-kit/"
+
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"

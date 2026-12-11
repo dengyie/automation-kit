@@ -695,10 +695,14 @@ artifacts 与 artifact 事件；失败或取消的 artifact step 仅携带 names
 
 ## 9. 版本与兼容
 
-- automation-kit 公共契约采用语义化版本。
-- app 的发布元数据声明 `automation-kit>=0.5.0,<0.6.0`；Poetry 仅在开发锁中使用
-  sibling path 解析当前源码，wheel 不得包含本机路径。
-- Slidex 的 automation-kit extra 声明兼容范围并运行跨仓契约测试。
+- automation-kit 公共契约采用语义化版本；发行名自 2026-12-12 起为
+  `dengyie-automation-kit`（原名 `automation-kit` 被 PyPI 名称混淆保护拒用），
+  导入名与 console script 不变。
+- app 的发布元数据按发行名声明 `dengyie-automation-kit>=0.5.0,<0.7.0`；Poetry 仅在
+  开发锁中使用 sibling path 解析当前源码，wheel 不得包含本机路径。跨仓改发行名时
+  下游依赖声明与 poetry lock 必须同日连锁重锁，并以「无 `--no-deps` 的本地按名解析」
+  验证（CI 的 `--no-deps` 会完全掩盖断裂）。
+- Slidex 的 `automation-kit` extra（键名保留作调用面）声明兼容范围并运行跨仓契约测试。
 - manifest 的 provider 版本描述 provider 行为版本，不替代 Python 包版本。
 - 公共 dataclass 新增字段必须提供默认值；枚举新增值可以兼容，重命名/删除不兼容。
 - `report-schema-v1.json` 冻结后只做兼容扩展；破坏性变化创建新 schema 文件。
@@ -907,7 +911,7 @@ pin bump 与 tag 顺延。
    空跑）。两条不变量分别由 `test_ci_package_job_installs_both_artifact_kinds` 与
    `test_verify_job_installs_published_sdist_too` 钉住。
 
-**一次性的 PyPI 侧配置（仅在要发布时执行，2026-10-19 起为可选步骤）**：在 PyPI 与
+**一次性的 PyPI 侧配置（2026-12-12 已执行完毕并首次发布转正）**：在 PyPI 与
 TestPyPI 各配一个 trusted publisher，字段固定为 project `dengyie-automation-kit`、
 owner `dengyie`、repo `automation-kit`、workflow `publish.yml`，environment 名分别为
 `pypi` 与 `testpypi`——必须与 `publish.yml` 的 `environment:` 逐字一致。发行名
@@ -918,8 +922,9 @@ TestPyPI 侧彼时未注册，演练前需先补。配置完成后
 的发布流程：改版本 → 补 CHANGELOG → 提交并快进 `main` → 打 `v<version>` tag 推送 →
 workflow 构建、测试、发布，再从包源安装自证。首次建议先 `workflow_dispatch` +
 `target=testpypi` 演练（TestPyPI 侧需要 `--extra-index-url` 才能解析 pyyaml 等真实依赖）。
-**注意**：经核实（§11.3 阶段 3 的 2026-10-19 定级），本仓与四仓现状不发布包源**没有任何
-功能损失**，此配置只对「对外分发 / 换不可变坐标」有意义，非阻塞项。
+**注意**：包源已于 2026-12-12 正式上架并转正（`dengyie-automation-kit 0.6.1`，wheel +
+sdist，PyPI JSON API 可查）；此前 2026-10-19 的「不发布包源没有功能损失」定级为历史
+记录，不再适用于当前状态。
 
 **Slidex pin bump 已补（2026-10-19）**：并发占用解除后，slidex `0.6.39` 把
 `automation-kit` extra 从 `>=0.4.0,<0.5.0` 提到 `>=0.5.0,<0.6.0`，并把
@@ -1162,6 +1167,10 @@ poetry path 依赖（`{ path = "../automation-kit", develop = true }`）。也�
 范围声明在干净环境可解析、或对外分发」时兑现，机制已就位（配好 trusted publisher 后走一次
 tag 即可），但不再阻塞任何里程碑。相应地，`v0.5.0` 是仓库内版本基线这一点属于**既定状态
 而非缺口**（tag `v0.5.0` 已打在发布基线上）。
+**2026-12-12 收口**：包源已正式上架并转正（`dengyie-automation-kit 0.6.1`，PyPI
+trusted publishing OIDC，实配见 §10.8），阶段 3 的「从包源安装」验收自此常态化满足
+（publish.yml `verify-from-index` 每次发布对 wheel + sdist 做强制源码构建自证）；
+上方 2026-10-19 定级是历史记录。跨仓改名连锁与 runner 漂移实录见同日 CHANGELOG 0.6.1。
 
 #### 阶段 4：provider 运行治理（✅ 已完成 2026-11，见 §12.16 R2）
 
@@ -2062,10 +2071,11 @@ rc=0、各 7/7 全绿，详见 §10.17），atxserver2/stf 缓触发结论维持
 8. 发布动作（打 tag、触发 publish workflow、上架包源）与合并同序
    automation-kit -> Slidex -> app；先确认上游 `main` 已是待发布版本且 CI 全绿，再打
    下游 tag。制品验收一律从非仓库目录跑 `scripts/smoke_installed_package.py`，不得用
-   仓库测试套件代替（理由见 §10.8）。**上架包源是可选步骤**（2026-10-19 定级）：本地与
-   四仓 CI 一律 sibling 检出 + `pip install -e`，pyproject 里的 `automation-kit>=0.5.0,
-   <0.6.0` 从未被包源解析，故不发布不构成缺口；tag 与 publish workflow 照旧保留，需要
-   对外分发时再配凭据即可（见 §11.3 阶段 3）。
+   仓库测试套件代替（理由见 §10.8）。**包源已上架**（2026-12-12：发行名
+   `dengyie-automation-kit`，tag -> publish.yml -> PyPI trusted publishing OIDC，
+   实配见 §10.8；2026-10-19 的「可选」定级就此作废）。跨仓改发行名是连锁动作：
+   所有下游 pip 依赖声明与 poetry lock 须同日重锁，并以无 `--no-deps` 的本地按名
+   解析验证（2026-12-12 三消费者同日实录）。
 
 ## 15. 维护文档集合
 
