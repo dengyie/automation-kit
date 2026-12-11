@@ -1,4 +1,4 @@
-"""对「已安装的 automation-kit」做冒烟：只验证装进来的那一份，不碰工作区源码。
+"""对「已安装的 dengyie-automation-kit」做冒烟：只验证装进来的那一份，不碰工作区源码。
 
 为什么单独一个脚本、而不是丢进 pytest：测试套件与仓库绑定——要读 `pyproject.toml`、
 `CHANGELOG.md` 和 `docs/` 下的 schema 副本，装成 wheel 之后这些文件并不存在。而发布
@@ -12,14 +12,14 @@
   点存在不等于命令可用（`[tool.poetry.scripts]` 指向的可调用对象写错时，包装脚本照样
   装得上，只在运行时报错），而用户敲的就是这条命令；
 * `yaml` extra 活到了安装元数据里，而且**真能解析 YAML**（app 仓 CI 装的就是
-  `automation-kit[yaml]`）；
+  `dengyie-automation-kit[yaml]`）；
 * CLI 可用：`python -m automation_runner --version`、`report-schema --version 1/2`；
 * flow 校验器可用：能加载内置 schema、接受一份最小合法流，并且**拒绝非法流**——只会
   接受好消息的检查等于没检查。
 
 用法：`python scripts/smoke_installed_package.py [期望版本]`。**CI 必须传期望版本**：
 不传就跳过版本比对，那道门禁等于不存在（脚本会打印 notice 说明）。本脚本按
-`automation-kit[yaml]` 的形态验收，缺 PyYAML 会明确失败而不是静默跳过。
+`dengyie-automation-kit[yaml]` 的形态验收，缺 PyYAML 会明确失败而不是静默跳过。
 
 失败打印 `FAIL: ...` 并返回非 0，可直接当 CI 门禁。
 """
@@ -36,7 +36,7 @@ import sysconfig
 import tempfile
 from importlib.metadata import PackageNotFoundError, distribution
 
-DIST_NAME = "automation-kit"
+DIST_NAME = "dengyie-automation-kit"
 CONSOLE_SCRIPT = "automation-runner"
 # 必须是 site-packages 里那一份：core 是内核，runner 是下面所有 CLI / schema / flow
 # 检查真正依赖的代码。两个都查——从仓库根跑时 `python -m` 会把 cwd 塞进 sys.path，
@@ -192,7 +192,7 @@ def check_console_script(expected: str | None) -> int:
 
 
 def check_yaml_extra_declared() -> int:
-    """`yaml` extra 必须活到安装元数据里：app 仓 CI 装的是 `automation-kit[yaml]`。"""
+    """`yaml` extra 必须活到安装元数据里：app 仓 CI 装的是 `dengyie-automation-kit[yaml]`。"""
     try:
         requires = distribution(DIST_NAME).requires or []
     except PackageNotFoundError:

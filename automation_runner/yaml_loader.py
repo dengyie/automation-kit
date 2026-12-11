@@ -7,7 +7,7 @@ remain 100% ``WorkflowRuntime`` - there is no second execution engine.
 YAML cannot hold live objects (pages, sessions), so capability steps use
 builder references: ``builder: <id>`` resolves against a builder registry
 injected by the composition root (``--capability-builders module:attr``).
-PyYAML is an optional dependency (``automation-kit[yaml]``); a missing
+PyYAML is an optional dependency (``dengyie-automation-kit[yaml]``); a missing
 install is a clear assembly error, not a crash.
 """
 
@@ -43,7 +43,7 @@ def _load_yaml_text(text: str) -> Any:
     except ImportError as exc:
         raise FlowError(
             "PyYAML is required to load YAML flows; "
-            "install automation-kit[yaml] or 'pip install pyyaml'"
+            "install dengyie-automation-kit[yaml] or 'pip install pyyaml'"
         ) from exc
     try:
         return yaml.safe_load(text)

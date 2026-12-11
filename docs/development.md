@@ -908,9 +908,13 @@ pin bump 与 tag 顺延。
    `test_verify_job_installs_published_sdist_too` 钉住。
 
 **一次性的 PyPI 侧配置（仅在要发布时执行，2026-10-19 起为可选步骤）**：在 PyPI 与
-TestPyPI 各配一个 trusted publisher，字段固定为 project `automation-kit`、owner
-`dengyie`、repo `automation-kit`、workflow `publish.yml`，environment 名分别为
-`pypi` 与 `testpypi`——必须与 `publish.yml` 的 `environment:` 逐字一致。配置完成后
+TestPyPI 各配一个 trusted publisher，字段固定为 project `dengyie-automation-kit`、
+owner `dengyie`、repo `automation-kit`、workflow `publish.yml`，environment 名分别为
+`pypi` 与 `testpypi`——必须与 `publish.yml` 的 `environment:` 逐字一致。发行名
+**不能**用 `automation-kit`：2026-12-12 注册 pending publisher 时被 PyPI 名称混淆
+保护拒绝（与 api-automation-kit / data-automation-kit / tk-lab-automation-kit 过于
+相似），已按 `dengyie-automation-kit` 注册 pending publisher（首次上传即转正）；
+TestPyPI 侧彼时未注册，演练前需先补。配置完成后
 的发布流程：改版本 → 补 CHANGELOG → 提交并快进 `main` → 打 `v<version>` tag 推送 →
 workflow 构建、测试、发布，再从包源安装自证。首次建议先 `workflow_dispatch` +
 `target=testpypi` 演练（TestPyPI 侧需要 `--extra-index-url` 才能解析 pyyaml 等真实依赖）。
@@ -1521,7 +1525,7 @@ Patchright / stf）。原则：外部 SDK 一律依赖注入，不进 `automatio
   root 注入）、`assert.element_present`（映射 wait_for_element；text_visible 因
   selenium/uia2 文本定位语义分叉而推迟）。
 - **实现边界**：纯描述层，执行语义 100% WorkflowRuntime；`${param.*}`/`${env.*}`
-  插值（未知键 = 装配错误）；PyYAML 为 optional extra（`automation-kit[yaml]`），
+  插值（未知键 = 装配错误）；PyYAML 为 optional extra（`dengyie-automation-kit[yaml]`），
   dev group 安装供 CI 实测；schema 校验失败 = 装配错误（stderr + 退出码 2）；
   `flow-schema-v1.json` 为已发布资源，`flow_schema.py` 校验器为权威。
 - **红线**：含敏感信息的 env 插值必须使用 redact 七词表键名或仅运行时注入。

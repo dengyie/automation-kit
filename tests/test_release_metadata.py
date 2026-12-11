@@ -187,7 +187,7 @@ def test_verify_job_installs_published_sdist_too():
     sdist_runs = [run for run in runs if "--no-binary" in run]
     assert sdist_runs, "verify-from-index 没有强制源码构建的分支，包源上的 sdist 无人验证"
     sdist_run = sdist_runs[0]
-    assert "automation-kit" in sdist_run, sdist_run
+    assert "dengyie-automation-kit" in sdist_run, sdist_run
     # 必须独立 venv：与 wheel 那步共用解释器时 pip 直接判定已满足，压根不会构建。
     assert "venv" in sdist_run, sdist_run
     # 两种制品都得跑到冒烟上，否则「装了」只是声明。

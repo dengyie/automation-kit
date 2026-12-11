@@ -1,6 +1,6 @@
 [tool.poetry]
-name = "automation-kit"
-version = "0.6.0"
+name = "dengyie-automation-kit"
+version = "0.6.1"
 description = "Python-first automation application toolkit for website and Android workflows"
 authors = ["mango"]
 readme = "README.md"
@@ -27,7 +27,7 @@ yaml = ["pyyaml"]
 [tool.poetry.group.dev.dependencies]
 pytest = "^8.0.0"
 pytest-cov = "^5.0.0"
-# Runtime dependency is optional (automation-kit[yaml]); the dev group
+# Runtime dependency is optional (dengyie-automation-kit[yaml]); the dev group
 # installs it so loader tests exercise the real parser in CI.
 pyyaml = ">=6,<7"
 

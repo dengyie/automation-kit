@@ -1,6 +1,6 @@
 """Business-agnostic automation runtime primitives."""
 
-__version__ = "0.6.0"
+__version__ = "0.6.1"
 from automation_core.execution import (
     ExecutionContext,
     ExecutionFailure,

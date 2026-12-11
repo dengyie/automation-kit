@@ -2,6 +2,24 @@
 
 已发布版本历史。架构与开发规范在 `docs/development.md`，本文件不承担规范职责。
 
+## 0.6.1
+
+首次上架 PyPI：发行名定为 `dengyie-automation-kit`。原计划直接用 `automation-kit`
+注册 pending publisher，被 PyPI 名称混淆保护拒绝（2026-12-12 实测，与
+api-automation-kit / data-automation-kit / tk-lab-automation-kit 过于相似），故
+发行名加 `dengyie-` 前缀。导入名（`automation_core` / `automation_runner`）与
+console script（`automation-runner`）不变，sibling path / `pip install -e` 的
+消费方式不受影响，仅「从包源安装」这一条路径改名。
+
+- `pyproject.toml`：发行名 `automation-kit` → `dengyie-automation-kit`，版本 0.6.1。
+- `scripts/smoke_installed_package.py`：`DIST_NAME` 与说明文案同步新发行名。
+- `automation_runner/yaml_loader.py`：缺 PyYAML 的装配错误提示改指
+  `dengyie-automation-kit[yaml]`。
+- `.github/workflows/publish.yml`：verify-from-index 两处从包源安装的引用同步；
+  trusted publisher 五字段中仅 project 名随发行名变化（`dengyie-automation-kit`，
+  2026-12-12 已在 PyPI 注册 pending publisher，见 docs/development.md §10.8）。
+- 测试同步：`tests/test_release_metadata.py`、`tests/runner/test_yaml_loader.py`。
+
 ## 0.6.0
 
 重启开发三轨（见 `docs/development.md` §12.16）：publish uia2 对等性、provider

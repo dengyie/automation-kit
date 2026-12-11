@@ -228,7 +228,7 @@ def test_yaml_dependency_missing_is_clear_error(tmp_path, monkeypatch):
     import sys
 
     monkeypatch.setitem(sys.modules, "yaml", None)
-    with pytest.raises(FlowError, match="automation-kit\\[yaml\\]"):
+    with pytest.raises(FlowError, match="dengyie-automation-kit\\[yaml\\]"):
         load_flow(write_flow(tmp_path, FLOW))
 
 
