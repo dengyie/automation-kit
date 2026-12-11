@@ -8,8 +8,11 @@
 注册 pending publisher，被 PyPI 名称混淆保护拒绝（2026-12-12 实测，与
 api-automation-kit / data-automation-kit / tk-lab-automation-kit 过于相似），故
 发行名加 `dengyie-` 前缀。导入名（`automation_core` / `automation_runner`）与
-console script（`automation-runner`）不变，sibling path / `pip install -e` 的
-消费方式不受影响，仅「从包源安装」这一条路径改名。
+console script（`automation-runner`）不变；仅「按发行名解析」的载体改名——
+sibling path 取用（`pip install -e ../automation-kit`）照旧可用，但下游
+pyproject 里**按旧发行名声明的 pip 依赖会因名字不匹配去包源找旧名而 404**，
+三个消费者仓已同日同步改名（slidex 0.16.18、app-dianping、app-damai，
+依赖行与 poetry lock 均按新发行名重锁）。
 
 - `pyproject.toml`：发行名 `automation-kit` → `dengyie-automation-kit`，版本 0.6.1。
 - `scripts/smoke_installed_package.py`：`DIST_NAME` 与说明文案同步新发行名。
